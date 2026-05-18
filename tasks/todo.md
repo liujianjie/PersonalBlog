@@ -362,8 +362,12 @@
 - [x] **F8** 移植其他 blog 1-2 个特性 — KaTeX 数学公式
   - **Files**:`composables/markdown.ts`(`marked.use(markedKatex({throwOnError:false}))`)、`main.ts`(import `katex/dist/katex.min.css`)、`package.json` + `pnpm-lock.yaml`(katex + marked-katex-extension)、`tests/unit/katex.spec.ts`(新 6)
   - **结果**:✅ 6 新测试 + 175/175 全套、typecheck 0 error、build:h5 通过。inline `$a^2+b^2=c^2$` + block `$$\int_0^1 x^2 dx$$` 全跑。
-  - **F7 推荐**:候选 #1 KaTeX(✅ 本任务)+ #2 lazy-load 图片(已早在 T07 ship,markdown.spec line 46 锁住,不再动)+ #3 OG / Twitter Card(留 F9)
+  - **F7 推荐**:候选 #1 KaTeX(✅ 本任务)+ #2 lazy-load 图片(已早在 T07 ship,markdown.spec line 46 锁住,不再动)+ #3 OG / Twitter Card(✅ F9)
   - **Verify**:任一含 `$...$` 的文章详情页底图渲染数学公式;quirks-mode 警告仅在 happy-dom 测试环境(生产 index.html 已 `<!DOCTYPE html>`)
+
+- [x] **F9** 文章级 OG / Twitter Card / canonical meta(F7 推荐 #3)
+  - **Files**:`composables/meta-tags.ts`(新)、`pages/post/post.vue`(注入)、对应单测
+  - **结果**:✅ commit `e0d07ae feat(F9)` + `51d03a1 fix(F9): override static fallback meta instead of co-existing in head`。SPA 切文章动态覆盖 head meta,SEO/分享卡片正常。
 
 ### P0 — 收尾(SPEC §1-§12 旧任务)
 
@@ -371,6 +375,94 @@
   - 状态:T16/T17 scaffolding done(commit 5146b70 + fee02f2);T17 NSSM `nssm install` 需 elevated PowerShell + filled cloudflared.yml(已就绪);T18 物理重启验证
 
 > **Phase 7 Gate**:F1-F6 验收清单全过 + Cloudflare dashboard 看到流量数据
+
+---
+
+## Phase 8 — UI/UX 增强(2026-05-18 起,基于用户实测反馈)
+
+> **触发**:用户实测后给出 9 项反馈(详见对话「已做 vs 未做对照」表)
+> **核心痛点**:① 文章详情页文末标签是纯文本不可点 ② 没有"随时点标签筛选"的 sidebar ③ F7 调研已半年陈,需要刷新
+> **不做**(scope discipline):
+>  - F13 Hazel 108 篇拆子合集 → backlog(已归一为单卡,问题不紧迫)
+>  - 非技术内容(category != tech)→ 内容运营事,功能架构已 ready,不属本 Phase
+>  - F5 giscus / F6 CF Analytics 激活 → owner 操作,只补 docs 不开 task
+> **执行顺序建议**:F10 (XS+S) → F11 (M) → F12 (S 调研) → F13 (依赖 F12)
+
+### P1 — 标签可点击 + 文章侧栏
+
+- [x] **F10** 文章详情页:文末标签可点 + 右侧 sticky TOC
+  - **Files**:`pages/post/post.vue`(改)、`components/article-toc.vue`(新)、`composables/toc.ts`(新)、`tests/unit/post-detail-tag-clickable.spec.ts`(新 4)、`tests/unit/toc.spec.ts`(新 12)、`tests/unit/article-toc.spec.ts`(新 9)、`tests/unit/article-toc-active.spec.ts`(新 4)
+  - **结果**:✅ 4 + 12 + 9 + 4 = 29 新测试 + 250/250 全套、typecheck 0 error、build:h5 通过。
+    - F10-A:文末 tag chip 改 `<view>` + `openTag(tag,$event)` + stopPropagation,模仿 `post-card.vue` F2 模式。
+    - F10-B:`composables/toc.ts` 提供 `slugify`(ASCII slug + DJB2 hash 兜底 CJK)+ `extractToc(html)`(单 pass regex 同时注 id 和抽 toc)。
+    - F10-C:`components/article-toc.vue` sticky 右栏(top: 80px),≥1024px 显示 / <1024px hide(简版,折叠按钮浮层暂留 backlog),floor `level=2 count >= 3` 才显示。
+    - F10-D:IntersectionObserver 高亮当前节,`rootMargin: -80px 0 -70% 0`,SSR-safe(`typeof window === 'undefined'` early return),unmount disconnect。
+  - **Verify**:
+    - 单测 ✅ 全过(250/250)
+    - typecheck ✅ 0 error
+    - build:h5 ✅ DONE
+    - **浏览器实测 ⏸ TODO**(用户起 `pnpm dev:h5` 抽 3 篇验 TOC 显隐 + 锚点跳 + 高亮,或本 agent 后续用 webapp-testing skill 自验)
+  - **<1024 折叠按钮浮层 → backlog**:V1 移动端直接 hide TOC 控制 scope;若用户实测后觉得需要,加 F10.1。
+
+### P2 — 首页随时筛选
+
+- [ ] **F11** 首页:左侧 sidebar 标签栏(随时点击,不跳页)
+  - **Files**:`pages/index/index.vue`(布局加左 aside)、`components/tag-sidebar.vue`(新)、`composables/tags.ts`(若不存在 `getTopTags(n)` 则补)、`tests/unit/tag-sidebar.spec.ts`(新)
+  - **Acceptance**:
+    - ≥1024px 显示左 sidebar(宽度 ~200px,sticky top: 80px)列出 top-30 标签 + 文章数,点击 chip 跳 `/pages/tag/tag?name=<X>`
+    - <1024px 折叠为顶部 collapsible "全部标签"
+    - 不动现有 5 个 category tab(`F3` 已 ship,继续在 sidebar 上方)
+    - 首页主列表宽度自适应,不挤压 post-card
+  - **Verify**:
+    - 单测:`getTopTags(30)` 排序 + 截断
+    - 浏览器:1024 / 768 / 375 三个断点截图对比布局
+  - **Dependencies**:无(可与 F10 并行)
+  - **Scope**:M(2 文件新建 + 1 文件改 + 1 测试)
+
+### P3 — 调研 + 移植(刷新)
+
+- [ ] **F12** 重新调研 frontend / blog skill(F7 快照刷新)
+  - **Files**:`docs/blog-tooling-research.md`(append "## 2026-05-18 update" 段)
+  - **Acceptance**:
+    - 列出 5+ 项 F7(2026-05-09)之后出现的或漏掉的候选(覆盖 ~/.claude/skills 新增的、frontend-design / theme-factory / web-artifacts-builder 等)
+    - 每项标:作用一句话 + 是否值得集成 + 估收益/估成本
+    - 给 F13 候选清单(2 个具体特性候选,各 ≤ 1 文件可 ship)
+  - **Verify**:用户读后从候选挑 1-2 个 → 进 F13
+  - **Dependencies**:无
+  - **Scope**:S(1 文档,纯调研)
+
+- [ ] **F13** 移植 F12 选定的 1-2 个特性
+  - **Files**:依 F12 输出而定(候选示例:reading-progress-bar / 相关文章推荐 / 复制代码按钮 / "返回顶部" 浮钮)
+  - **Acceptance**:选定特性 ship + 单测覆盖核心逻辑 + 浏览器实测
+  - **Verify**:
+    - 单测全过(170+ 现有 + 新增)
+    - typecheck 0 error
+    - `pnpm build:h5` 通过
+  - **Dependencies**:F12 完成并由用户拍板
+  - **Scope**:S-M(待 F12 后细化)
+
+### P4 — owner unblock 引导(非阻塞,有空再做)
+
+- [ ] **F14** 引导 owner 激活 F5 giscus / F6 CF Analytics
+  - **Files**:无新文件;补充 `docs/deployment.md` 「Phase 8 owner unblock walkthrough」段(若现有不足);agent 在对话中逐步 walkthrough
+  - **Acceptance**:
+    - F5:开 GitHub Discussions → 装 giscus App → 在 giscus.app 配置 → 填 4 项占位入 `composables/giscus.ts` → 浏览器底部出 iframe
+    - F6:Cloudflare dashboard 加站点 multilab.cc → 拿 token → 替换 `index.html` 中 `<CF_ANALYTICS_TOKEN>` → F12 Network 看到 cloudflareinsights.com 200 请求
+  - **Verify**:浏览器实测 + dashboard 出数
+  - **Dependencies**:owner 有空 + 有 GitHub/Cloudflare 账号操作权
+  - **Scope**:XS(全是配置 + 验证,无代码改动)
+
+> **Phase 8 Gate**:F10 + F11 + F12 done;F13 至少 1 项 ship;F14 owner 有空时再 unblock(不阻塞 Gate)
+
+### Phase 8 风险
+
+| 风险 | 缓解 |
+|---|---|
+| TOC 中文标题 anchor 与浏览器原生 hash 滚动冲突 | 改用 JS 滚动(`scrollIntoView({block:'start'})`),不依赖 `:target` |
+| sidebar 在 ≥1024px / <1024px 之间 layout shift | 用 CSS Grid + `@media`,不用 JS 切换 |
+| `pages/post/post.vue` F10 改动后 F9 meta-tags 注入失效 | 单测覆盖 meta 仍正确;commit 前跑 175+ 全套 |
+| F11 sidebar 让首页右侧主列表宽度跌破 720px,影响 post-card 阅读体验 | 主列表 min-width: 720px;<1280px 自动折叠 sidebar |
+| F12 调研结果用户没时间挑 | 给 2 个候选 + 默认推荐,用户不选就上默认 |
 
 ---
 
@@ -386,5 +478,6 @@
 | 5 域名+服务 | 3 | ☐ (T16/17 scaffolding done; activation owner-blocked; T18 reboot owner-blocked) |
 | 5-Hotfix loopback bug | 14 / 14 | ☑ (L05 中, 正向收尾 done) |
 | 6 文档收官 | 4 | ☑ |
-| 7 功能开发 | 8 | ☑ (F1-F8 全 done; F5/F6 owner 激活; F7 推荐 → F8 接 KaTeX) |
-| **总** | **22 + 14 + 8** | **19/22 + 14/14 hotfix + 8/8 P7** |
+| 7 功能开发 | 9 | ☑ (F1-F9 全 done; F5/F6 owner 激活) |
+| 8 UI/UX 增强 | 5 | ☐ (F10 ✅; F11/F12 待开; F13 依赖 F12; F14 非阻塞) |
+| **总** | **22 + 14 + 9 + 5** | **19/22 + 14/14 hotfix + 9/9 P7 + 1/5 P8** |

@@ -3,8 +3,10 @@ import { ref, computed } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import SiteHeader from '@/components/site-header.vue'
 import GiscusComments from '@/components/giscus-comments.vue'
+import ArticleToc from '@/components/article-toc.vue'
 import { posts } from '@/data/posts'
 import { renderMarkdown } from '@/composables/markdown'
+import { extractToc, type TocItem } from '@/composables/toc'
 import {
   applyMetaTags,
   buildPostMetaTags,
@@ -16,10 +18,17 @@ import type { Post } from '@/types'
 
 const post = ref<Post | null>(null)
 const html = ref('')
+const toc = ref<TocItem[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
 
 const tagList = computed(() => post.value?.tags ?? [])
+
+// TOC only shows on long-form articles. Floor: at least 3 h2 sections.
+// Short posts get no TOC noise.
+const showToc = computed(() =>
+  toc.value.filter((t) => t.level === 2).length >= 3
+)
 
 onLoad((options) => {
   const id = options?.id ? String(options.id) : ''
@@ -50,21 +59,30 @@ async function loadContent(p: Post) {
   loading.value = true
   error.value = null
   try {
+    let raw = ''
     if (p.content) {
-      html.value = renderMarkdown(p.content)
+      raw = renderMarkdown(p.content)
     } else if (p.mdFile) {
       const res = await fetch(p.mdFile)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const md = await res.text()
-      html.value = renderMarkdown(md)
+      raw = renderMarkdown(md)
     } else {
       throw new Error('文章既无 content 也无 mdFile')
     }
+    const result = extractToc(raw)
+    html.value = result.html
+    toc.value = result.toc
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   } finally {
     loading.value = false
   }
+}
+
+function openTag(tag: string, e: Event) {
+  e.stopPropagation()
+  uni.navigateTo({ url: `/pages/tag/tag?name=${encodeURIComponent(tag)}` })
 }
 </script>
 
@@ -78,23 +96,31 @@ async function loadContent(p: Post) {
       <view v-else-if="loading" class="state">
         <text>加载中…</text>
       </view>
-      <article v-else-if="post" class="article">
-        <header class="article-head">
-          <h1 class="title">{{ post.title }}</h1>
-          <view class="meta">
-            <text>{{ post.date }}</text>
-            <text class="dot">·</text>
-            <text>{{ post.author }}</text>
-            <text class="dot">·</text>
-            <text>{{ post.readTime }} min read</text>
-          </view>
-          <view class="tags" v-if="tagList.length">
-            <text v-for="tag in tagList" :key="tag" class="tag">#{{ tag }}</text>
-          </view>
-        </header>
-        <view class="markdown-body" v-html="html" />
-        <GiscusComments :term="post.id" />
-      </article>
+      <view v-else-if="post" class="article-layout">
+        <article class="article">
+          <header class="article-head">
+            <h1 class="title">{{ post.title }}</h1>
+            <view class="meta">
+              <text>{{ post.date }}</text>
+              <text class="dot">·</text>
+              <text>{{ post.author }}</text>
+              <text class="dot">·</text>
+              <text>{{ post.readTime }} min read</text>
+            </view>
+            <view class="tags" v-if="tagList.length">
+              <view
+                v-for="tag in tagList"
+                :key="tag"
+                class="tag"
+                @click="openTag(tag, $event)"
+              >#{{ tag }}</view>
+            </view>
+          </header>
+          <view class="markdown-body" v-html="html" />
+          <GiscusComments :term="post.id" />
+        </article>
+        <ArticleToc v-if="showToc" :items="toc" class="article-toc-slot" />
+      </view>
     </view>
   </view>
 </template>
@@ -118,6 +144,25 @@ async function loadContent(p: Post) {
 }
 .state.error {
   color: #dc2626;
+}
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .article-layout {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+.article-toc-slot {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .article-toc-slot {
+    display: block;
+  }
 }
 .article-head {
   margin-bottom: 24px;
@@ -153,6 +198,11 @@ async function loadContent(p: Post) {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   padding: 2px 8px;
   border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.tag:hover {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 </style>
 
