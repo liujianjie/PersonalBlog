@@ -4,6 +4,12 @@
 // order while injecting stable id attributes on each heading so the TOC
 // can scroll to them. Single-pass to keep injection and the returned
 // toc list in sync.
+//
+// `demoteH1ToH2` is a shim for legacy markdown that uses `#` as a
+// section marker (Hazel CSDN imports do this) — the article page already
+// renders the post title in its own <h1>, so any in-body <h1> conflicts
+// visually and falls outside our TOC contract. Demoting them to <h2>
+// keeps the TOC useful without rewriting hundreds of imported posts.
 
 export interface TocItem {
   level: 2 | 3
@@ -17,6 +23,13 @@ export interface ExtractTocResult {
 }
 
 const HEADING_RE = /<(h[23])(\s[^>]*)?>([\s\S]*?)<\/\1>/gi
+const H1_RE = /<h1(\s[^>]*)?>([\s\S]*?)<\/h1>/gi
+
+export function demoteH1ToH2(html: string): string {
+  return html.replace(H1_RE, (_m, attrs: string | undefined, inner: string) => {
+    return `<h2${attrs || ''}>${inner}</h2>`
+  })
+}
 
 export function extractToc(html: string): ExtractTocResult {
   const toc: TocItem[] = []

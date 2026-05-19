@@ -6,7 +6,7 @@ import GiscusComments from '@/components/giscus-comments.vue'
 import ArticleToc from '@/components/article-toc.vue'
 import { posts } from '@/data/posts'
 import { renderMarkdown } from '@/composables/markdown'
-import { extractToc, type TocItem } from '@/composables/toc'
+import { extractToc, demoteH1ToH2, type TocItem } from '@/composables/toc'
 import {
   applyMetaTags,
   buildPostMetaTags,
@@ -70,7 +70,7 @@ async function loadContent(p: Post) {
     } else {
       throw new Error('文章既无 content 也无 mdFile')
     }
-    const result = extractToc(raw)
+    const result = extractToc(demoteH1ToH2(raw))
     html.value = result.html
     toc.value = result.toc
   } catch (e) {

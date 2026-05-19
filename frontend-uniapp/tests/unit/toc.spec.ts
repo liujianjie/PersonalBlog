@@ -4,7 +4,7 @@
 // stay in sync.
 
 import { describe, it, expect } from 'vitest'
-import { slugify, extractToc } from '../../composables/toc'
+import { slugify, extractToc, demoteH1ToH2 } from '../../composables/toc'
 
 describe('slugify (F10-B)', () => {
   it('lowercases and connects ASCII words with dashes', () => {
@@ -86,5 +86,33 @@ describe('extractToc (F10-B)', () => {
     const { html: out } = extractToc(html)
     expect(out).toContain('class="custom"')
     expect(out).toContain('id="topic"')
+  })
+})
+
+describe('demoteH1ToH2 (F10-B fix)', () => {
+  it('rewrites <h1>...</h1> to <h2>...</h2>', () => {
+    expect(demoteH1ToH2('<h1>Foo</h1>')).toBe('<h2>Foo</h2>')
+  })
+
+  it('preserves attributes when demoting', () => {
+    expect(demoteH1ToH2('<h1 class="x">Foo</h1>')).toBe('<h2 class="x">Foo</h2>')
+  })
+
+  it('leaves h2 / h3 alone', () => {
+    const html = '<h2>A</h2><h3>B</h3>'
+    expect(demoteH1ToH2(html)).toBe(html)
+  })
+
+  it('handles multiple h1 in one document', () => {
+    const html = '<h1>A</h1><p>x</p><h1>B</h1>'
+    expect(demoteH1ToH2(html)).toBe('<h2>A</h2><p>x</p><h2>B</h2>')
+  })
+
+  it('compose with extractToc: legacy h1-as-section markdown gets a TOC', () => {
+    const html = '<h1>前言</h1><h1>实现</h1><h2>关键代码</h2><h1>效果</h1>'
+    const { toc } = extractToc(demoteH1ToH2(html))
+    expect(toc.map(t => `${t.level}:${t.text}`)).toEqual([
+      '2:前言', '2:实现', '2:关键代码', '2:效果'
+    ])
   })
 })

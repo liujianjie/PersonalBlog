@@ -398,10 +398,12 @@
     - F10-C:`components/article-toc.vue` sticky 右栏(top: 80px),≥1024px 显示 / <1024px hide(简版,折叠按钮浮层暂留 backlog),floor `level=2 count >= 3` 才显示。
     - F10-D:IntersectionObserver 高亮当前节,`rootMargin: -80px 0 -70% 0`,SSR-safe(`typeof window === 'undefined'` early return),unmount disconnect。
   - **Verify**:
-    - 单测 ✅ 全过(250/250)
+    - 单测 ✅ 全过(255/255,含 demoteH1ToH2 5 个新测试)
     - typecheck ✅ 0 error
     - build:h5 ✅ DONE
-    - **浏览器实测 ⏸ TODO**(用户起 `pnpm dev:h5` 抽 3 篇验 TOC 显隐 + 锚点跳 + 高亮,或本 agent 后续用 webapp-testing skill 自验)
+    - **Playwright e2e ✅ 6/6**(R1 首页 / R2 长文 TOC / R3 短文 floor / R4 文末 tag 跳转 / R5 TOC 锚点跳转 + scroll / R6 IntersectionObserver active 高亮)— `tmp/test_f10.py`
+  - **数据兼容修复(实测后)**:Hazel 等 CSDN 导入用 `# ` 当 section 标题(因为 article 顶部已有 `<h1 class="title">`),给 toc.ts 加 `demoteH1ToH2(html)` helper,post.vue extractToc 前先 demote。这样不破坏其他 caller(search/index)。
+  - **Dev server CJK 限制(已知,非本任务):** uni-app/vite dev 不 serve `/static/` 下的中文路径(SPA fallback 拦截),导致基于 mdFile 的文章在 dev 模式 fetch 返 index.html。生产 Caddy 跑 dist/build/h5 OK。Playwright 测用 inline-content fixture(id=5 Git 工作流)绕开。
   - **<1024 折叠按钮浮层 → backlog**:V1 移动端直接 hide TOC 控制 scope;若用户实测后觉得需要,加 F10.1。
 
 ### P2 — 首页随时筛选
