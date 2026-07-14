@@ -408,40 +408,24 @@
 
 ### P2 — 首页随时筛选
 
-- [ ] **F11** 首页:左侧 sidebar 标签栏(随时点击,不跳页)
-  - **Files**:`pages/index/index.vue`(布局加左 aside)、`components/tag-sidebar.vue`(新)、`composables/tags.ts`(若不存在 `getTopTags(n)` 则补)、`tests/unit/tag-sidebar.spec.ts`(新)
-  - **Acceptance**:
-    - ≥1024px 显示左 sidebar(宽度 ~200px,sticky top: 80px)列出 top-30 标签 + 文章数,点击 chip 跳 `/pages/tag/tag?name=<X>`
-    - <1024px 折叠为顶部 collapsible "全部标签"
-    - 不动现有 5 个 category tab(`F3` 已 ship,继续在 sidebar 上方)
-    - 首页主列表宽度自适应,不挤压 post-card
-  - **Verify**:
-    - 单测:`getTopTags(30)` 排序 + 截断
-    - 浏览器:1024 / 768 / 375 三个断点截图对比布局
-  - **Dependencies**:无(可与 F10 并行)
-  - **Scope**:M(2 文件新建 + 1 文件改 + 1 测试)
+- [x] **F11** 首页:左侧 sidebar 标签栏(随时点击,不跳页)
+  - **Files**:`pages/index/index.vue`(布局改 CSS Grid 两栏)、`components/tag-sidebar.vue`(新)、`composables/tags.ts`(加 `getTopTags`)、`tests/unit/tag-sidebar.spec.ts`(新 19)
+  - **结果**:✅ 19 新测试 + 274/274 全套、typecheck 0 error、build:h5 通过。
+    - `getTopTags(n)`:基于 `getAllTags().slice(0, n)`,5 个纯函数测试覆盖边界。
+    - `tag-sidebar.vue`:top-30 标签 chip,`#tagName` + count,点击 `uni.navigateTo` 跳 `/pages/tag/tag?name=<encoded>`。7 个结构测试。
+    - `index.vue` 布局:CSS Grid `200px 1fr`,sidebar-rail sticky `top:80px`,≥1024px 显示 / <1024px hide。移动端折叠为 "全部标签 ▾" 可展开区域。7 个集成测试。
 
 ### P3 — 调研 + 移植(刷新)
 
-- [ ] **F12** 重新调研 frontend / blog skill(F7 快照刷新)
-  - **Files**:`docs/blog-tooling-research.md`(append "## 2026-05-18 update" 段)
-  - **Acceptance**:
-    - 列出 5+ 项 F7(2026-05-09)之后出现的或漏掉的候选(覆盖 ~/.claude/skills 新增的、frontend-design / theme-factory / web-artifacts-builder 等)
-    - 每项标:作用一句话 + 是否值得集成 + 估收益/估成本
-    - 给 F13 候选清单(2 个具体特性候选,各 ≤ 1 文件可 ship)
-  - **Verify**:用户读后从候选挑 1-2 个 → 进 F13
-  - **Dependencies**:无
-  - **Scope**:S(1 文档,纯调研)
+- [x] **F12** 重新调研 frontend / blog skill(F7 快照刷新)
+  - **Files**:`docs/blog-tooling-research.md`(append "## 2026-05-24 update" 段)
+  - **结果**:✅ 5 个新候选(copy-code button / back-to-top / image lightbox / reading progress / related posts)+ 3 个 Claude skill 评估。F13 候选清单:#1 copy-code button、#2 back-to-top 浮钮。
 
-- [ ] **F13** 移植 F12 选定的 1-2 个特性
-  - **Files**:依 F12 输出而定(候选示例:reading-progress-bar / 相关文章推荐 / 复制代码按钮 / "返回顶部" 浮钮)
-  - **Acceptance**:选定特性 ship + 单测覆盖核心逻辑 + 浏览器实测
-  - **Verify**:
-    - 单测全过(170+ 现有 + 新增)
-    - typecheck 0 error
-    - `pnpm build:h5` 通过
-  - **Dependencies**:F12 完成并由用户拍板
-  - **Scope**:S-M(待 F12 后细化)
+- [x] **F13** 移植 F12 选定的 2 个特性:copy-code button + back-to-top
+  - **Files**:`composables/markdown.ts`(code renderer 加 copy 按钮 + `escapeAttr`)、`pages/post/post.vue`(delegated click handler + copy-btn CSS + BackToTop 挂载)、`components/back-to-top.vue`(新)、`tests/unit/copy-code-and-btt.spec.ts`(新 17)
+  - **结果**:✅ 17 新测试 + 291/291 全套、typecheck 0 error、build:h5 通过。
+    - F13-A:code renderer 输出 `<button class="copy-code-btn" data-code="...">复制</button>`，`post.vue` delegated click → `navigator.clipboard.writeText` → 1.5s 后恢复文字。hover 时 opacity 0→1 渐显。
+    - F13-B:`back-to-top.vue` fixed 右下角，scrollY > 400px 显示，smooth scroll 回顶。已挂载到 `post.vue`。
 
 ### P4 — owner unblock 引导(非阻塞,有空再做)
 
@@ -481,5 +465,5 @@
 | 5-Hotfix loopback bug | 14 / 14 | ☑ (L05 中, 正向收尾 done) |
 | 6 文档收官 | 4 | ☑ |
 | 7 功能开发 | 9 | ☑ (F1-F9 全 done; F5/F6 owner 激活) |
-| 8 UI/UX 增强 | 5 | ☐ (F10 ✅; F11/F12 待开; F13 依赖 F12; F14 非阻塞) |
-| **总** | **22 + 14 + 9 + 5** | **19/22 + 14/14 hotfix + 9/9 P7 + 1/5 P8** |
+| 8 UI/UX 增强 | 5 | ☐ (F10-F13 ✅; F14 非阻塞 owner-blocked) |
+| **总** | **22 + 14 + 9 + 5** | **19/22 + 14/14 hotfix + 9/9 P7 + 4/5 P8** |

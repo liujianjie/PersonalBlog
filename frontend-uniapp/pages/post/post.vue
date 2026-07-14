@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import SiteHeader from '@/components/site-header.vue'
 import GiscusComments from '@/components/giscus-comments.vue'
 import ArticleToc from '@/components/article-toc.vue'
+import BackToTop from '@/components/back-to-top.vue'
 import { posts } from '@/data/posts'
 import { renderMarkdown } from '@/composables/markdown'
 import { extractToc, demoteH1ToH2, type TocItem } from '@/composables/toc'
@@ -53,6 +54,7 @@ onLoad((options) => {
 
 onUnload(() => {
   clearAppliedMetaTags()
+  document.removeEventListener('click', handleCopyClick)
 })
 
 async function loadContent(p: Post) {
@@ -83,6 +85,20 @@ async function loadContent(p: Post) {
 function openTag(tag: string, e: Event) {
   e.stopPropagation()
   uni.navigateTo({ url: `/pages/tag/tag?name=${encodeURIComponent(tag)}` })
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleCopyClick)
+})
+
+function handleCopyClick(e: Event) {
+  const btn = (e.target as HTMLElement).closest('.copy-code-btn') as HTMLElement | null
+  if (!btn) return
+  const code = btn.getAttribute('data-code') ?? ''
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '已复制'
+    setTimeout(() => { btn.textContent = '复制' }, 1500)
+  })
 }
 </script>
 
@@ -121,6 +137,7 @@ function openTag(tag: string, e: Event) {
         </article>
         <ArticleToc v-if="showToc" :items="toc" class="article-toc-slot" />
       </view>
+      <BackToTop />
     </view>
   </view>
 </template>
@@ -274,6 +291,28 @@ function openTag(tag: string, e: Event) {
   border-radius: 6px;
   overflow-x: auto;
   margin: 1em 0;
+  position: relative;
+}
+.markdown-body pre .copy-code-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 10px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.markdown-body pre:hover .copy-code-btn {
+  opacity: 1;
+}
+.markdown-body pre .copy-code-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .markdown-body pre code {
   background: transparent;

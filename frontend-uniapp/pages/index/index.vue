@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import SiteHeader from '@/components/site-header.vue'
 import PostCard from '@/components/post-card.vue'
+import TagSidebar from '@/components/tag-sidebar.vue'
 import { posts } from '@/data/posts'
 import {
   CATEGORIES,
@@ -13,6 +14,8 @@ import type { PostCategory } from '@/types'
 
 /** Active category filter. 'all' = no filter (show every post). */
 const activeCategory = ref<PostCategory | 'all'>('all')
+
+const sidebarExpanded = ref(false)
 
 const categories = computed(() => getAllCategories())
 
@@ -48,53 +51,74 @@ function openSeries(name: string) {
   <view class="page-shell">
     <SiteHeader />
     <view class="page-container">
-      <view class="page-head">
-        <h1 class="title">文章</h1>
-        <text class="count">{{ totalLabel }}</text>
-      </view>
-
-      <view class="category-tabs">
-        <view
-          class="tab"
-          :class="{ active: activeCategory === 'all' }"
-          @click="selectCategory('all')"
-        >
-          <text class="tab-label">全部</text>
-          <text class="tab-count">{{ posts.length }}</text>
+      <!-- Mobile: collapsible tag bar -->
+      <view class="mobile-tags">
+        <view class="mobile-tags-toggle" @click="sidebarExpanded = !sidebarExpanded">
+          <text class="mobile-tags-label">全部标签</text>
+          <text class="mobile-tags-arrow">{{ sidebarExpanded ? '▴' : '▾' }}</text>
         </view>
-        <view
-          v-for="c in categories"
-          :key="c.name"
-          class="tab"
-          :class="{ active: activeCategory === c.name, disabled: c.count === 0 }"
-          @click="c.count > 0 && selectCategory(c.name)"
-        >
-          <text class="tab-label">{{ c.label }}</text>
-          <text class="tab-count">{{ c.count }}</text>
+        <view v-if="sidebarExpanded" class="mobile-tags-body">
+          <TagSidebar />
         </view>
       </view>
 
-      <view v-if="feed.length === 0" class="empty">
-        <text>该分类下暂无文章。</text>
-      </view>
-      <view v-else class="grid">
-        <template v-for="(it, idx) in feed" :key="idx">
-          <PostCard v-if="it.kind === 'post'" :post="it.post" />
-          <view
-            v-else
-            class="series-card"
-            @click="openSeries(it.name)"
-          >
-            <view class="series-tag">合集</view>
-            <h2 class="series-card-name">{{ it.name }}</h2>
-            <p class="series-card-summary">{{ it.representative.excerpt }}</p>
-            <view class="series-card-meta">
-              <text class="series-count">{{ it.count }} 篇</text>
-              <text class="series-dot">·</text>
-              <text class="series-latest">最新 {{ it.representative.date }}</text>
+      <view class="two-col">
+        <!-- Desktop sidebar -->
+        <aside class="sidebar-rail">
+          <TagSidebar />
+        </aside>
+
+        <!-- Main content -->
+        <view class="main-col">
+          <view class="page-head">
+            <h1 class="title">文章</h1>
+            <text class="count">{{ totalLabel }}</text>
+          </view>
+
+          <view class="category-tabs">
+            <view
+              class="tab"
+              :class="{ active: activeCategory === 'all' }"
+              @click="selectCategory('all')"
+            >
+              <text class="tab-label">全部</text>
+              <text class="tab-count">{{ posts.length }}</text>
+            </view>
+            <view
+              v-for="c in categories"
+              :key="c.name"
+              class="tab"
+              :class="{ active: activeCategory === c.name, disabled: c.count === 0 }"
+              @click="c.count > 0 && selectCategory(c.name)"
+            >
+              <text class="tab-label">{{ c.label }}</text>
+              <text class="tab-count">{{ c.count }}</text>
             </view>
           </view>
-        </template>
+
+          <view v-if="feed.length === 0" class="empty">
+            <text>该分类下暂无文章。</text>
+          </view>
+          <view v-else class="grid">
+            <template v-for="(it, idx) in feed" :key="idx">
+              <PostCard v-if="it.kind === 'post'" :post="it.post" />
+              <view
+                v-else
+                class="series-card"
+                @click="openSeries(it.name)"
+              >
+                <view class="series-tag">合集</view>
+                <h2 class="series-card-name">{{ it.name }}</h2>
+                <p class="series-card-summary">{{ it.representative.excerpt }}</p>
+                <view class="series-card-meta">
+                  <text class="series-count">{{ it.count }} 篇</text>
+                  <text class="series-dot">·</text>
+                  <text class="series-latest">最新 {{ it.representative.date }}</text>
+                </view>
+              </view>
+            </template>
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -112,6 +136,74 @@ function openSeries(name: string) {
   padding: 32px 24px;
   width: 100%;
 }
+
+/* --- Mobile collapsible tags --- */
+.mobile-tags {
+  display: none;
+  margin-bottom: 16px;
+}
+@media (max-width: 1023px) {
+  .mobile-tags {
+    display: block;
+  }
+}
+.mobile-tags-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.mobile-tags-toggle:hover {
+  border-color: var(--accent);
+}
+.mobile-tags-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.mobile-tags-arrow {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mobile-tags-body {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* --- Two-column layout --- */
+.two-col {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+}
+.sidebar-rail {
+  position: sticky;
+  top: 80px;
+  align-self: start;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+}
+.main-col {
+  min-width: 0;
+}
+@media (max-width: 1023px) {
+  .two-col {
+    display: block;
+  }
+  .sidebar-rail {
+    display: none;
+  }
+}
+
+/* --- Page head --- */
 .page-head {
   display: flex;
   align-items: baseline;

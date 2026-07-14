@@ -19,6 +19,11 @@ export function getAllTags(): TagEntry[] {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 }
 
+/** Top-N tags by count. */
+export function getTopTags(n: number): TagEntry[] {
+  return getAllTags().slice(0, n)
+}
+
 /** Posts that carry the given tag, sorted by date desc. */
 export function postsByTag(tag: string): Post[] {
   return posts

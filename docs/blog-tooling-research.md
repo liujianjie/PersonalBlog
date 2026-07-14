@@ -149,3 +149,74 @@ composable 内部小改;#3(OG)留给 F9/独立任务。
 ---
 
 *作者读完按"想试 1-2 个"取舍 → 把决定写进 `tasks/todo.md` 的 F8 acceptance 段。*
+
+---
+
+## 2026-05-24 Update (F12 refresh)
+
+> F7 快照时间 2026-05-09。本次刷新覆盖 F7 后新增项目 + F7 遗漏的高价值特性。
+>
+> **已 ship 自 F7**:A2 KaTeX (F8) · A5 lazy-load (T07 已含) · C2 OG/Twitter Card (F9) · F10 TOC + 标签可点 · F11 sidebar 标签栏
+>
+> 评分:✅ 推荐 · 🟡 可试 · ❌ 不推
+
+### F. 新增候选(F7 后)
+
+#### F1. Copy-code button (代码块一键复制) ✅
+**一句话**:`<pre>` 块右上角加浮动"复制"按钮,点击写入剪贴板。
+**集成成本**:低。`composables/markdown.ts` 的 `code()` renderer 在 `<pre>` 内加一个 `<button>`,全局 CSS + 一段 delegated click handler(`navigator.clipboard.writeText`)。改 1 文件 + 1 CSS。
+**收益**:技术博客读者第一诉求;当前 53 篇里 40+ 篇有代码块,Hazel 108 篇全是代码。
+**结论**:✅ **强推**。F13 候选 #1。
+
+#### F2. Back-to-top 浮动按钮 ✅
+**一句话**:滚动超过 1 屏后右下角出现"↑"按钮,点击平滑滚回顶部。
+**集成成本**:极低。新建 `components/back-to-top.vue`(~30 行),在 `App.vue` 或 `pages/post/post.vue` 挂载。IntersectionObserver 或 `scroll` 事件控制显隐。
+**收益**:长文(Hazel 系列单篇平均 2000+ 行)必备;移动端尤其需要。
+**结论**:✅ **强推**。F13 候选 #2。
+
+#### F3. Image lightbox (图片点击放大) 🟡
+**一句话**:点击文章图片弹出全屏遮罩层,可缩放/拖拽。
+**集成成本**:中。需要 `medium-zoom` 或手写 overlay,在 `post.vue` mount 后扫描 `.markdown-body img` 绑事件,暗色主题下遮罩要跟主题走。
+**收益**:Addressable/OpenGL 文章截图多且小,放大看细节有用。
+**结论**:🟡 可试。比 F1/F2 复杂,留后续。
+
+#### F4. Reading progress bar (阅读进度条) 🟡
+**一句话**:文章详情页顶部固定一条细进度条,随滚动填充。
+**集成成本**:低。`post.vue` 加一个 `<view>` + `scroll` 事件算百分比。
+**收益**:视觉反馈好,但实际功能价值低(已有 TOC 指示位置)。
+**结论**:🟡 有 TOC 后优先级下降。
+
+#### F5. Related posts (相关文章推荐) 🟡
+**一句话**:文章底部推荐 3-5 篇相关文章(按标签交集 + 同合集排序)。
+**集成成本**:中。需要 `composables/related.ts` 算 tag overlap score,`post.vue` 底部渲染 post-card 列表。
+**收益**:增加内链,降低跳出率。但 53 篇中标签重叠度不高,效果有限。
+**结论**:🟡 文章数 100+ 后再做。
+
+### G. Claude skills 评估(F7 遗漏)
+
+#### G1. frontend-design skill 🟡
+**一句话**:生成产品级前端界面,避免 AI 通用美学。
+**现状**:博客 UI 已定型(简洁路线),无大改计划。
+**结论**:🟡 下次重做首页/About 时用。
+
+#### G2. theme-factory skill 🟡
+**一句话**:10 个预设主题 + 自定义主题生成器。
+**现状**:博客已有亮/暗双主题(theme.css),风格统一。
+**结论**:🟡 不需要。现有主题足够。
+
+#### G3. web-artifacts-builder skill ❌
+**一句话**:多组件 React artifact 构建器。
+**现状**:博客是 Vue/uni-app,不适用。
+**结论**:❌ 技术栈不匹配。
+
+### H. F13 候选清单
+
+按 **收益/成本** 倒序:
+
+| 优先级 | 项目 | 理由 |
+|---|---|---|
+| 1 | F1 Copy-code button | 技术博客刚需,改 1 文件,~30 行 |
+| 2 | F2 Back-to-top 浮钮 | 长文必备,新建 1 组件,~30 行 |
+
+**F13 建议范围**:两个都做。都是 ≤1 文件的 S 级任务,可在单次会话内完成。
+

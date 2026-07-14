@@ -35,7 +35,7 @@ marked.use({
       } catch {
         highlighted = escapeHtml(text)
       }
-      return `<pre class="hljs"><code class="hljs language-${language}">${highlighted}</code></pre>\n`
+      return `<pre class="hljs code-block-wrapper"><button class="copy-code-btn" type="button" data-code="${escapeAttr(text)}">复制</button><code class="hljs language-${language}">${highlighted}</code></pre>\n`
     }
   }
 })
@@ -47,6 +47,14 @@ function escapeHtml(s: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
+}
+
+function escapeAttr(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
 }
 
 export function renderMarkdown(md: string): string {
