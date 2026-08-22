@@ -53,11 +53,20 @@ function openSeries(name: string) {
     <view class="page-container">
       <!-- Mobile: collapsible tag bar -->
       <view class="mobile-tags">
-        <view class="mobile-tags-toggle" @click="sidebarExpanded = !sidebarExpanded">
+        <view
+          class="mobile-tags-toggle"
+          role="button"
+          tabindex="0"
+          :aria-expanded="sidebarExpanded"
+          aria-controls="mobile-tag-panel"
+          @click="sidebarExpanded = !sidebarExpanded"
+          @keydown.enter="sidebarExpanded = !sidebarExpanded"
+          @keydown.space.prevent="sidebarExpanded = !sidebarExpanded"
+        >
           <text class="mobile-tags-label">全部标签</text>
           <text class="mobile-tags-arrow">{{ sidebarExpanded ? '▴' : '▾' }}</text>
         </view>
-        <view v-if="sidebarExpanded" class="mobile-tags-body">
+        <view v-if="sidebarExpanded" id="mobile-tag-panel" class="mobile-tags-body">
           <TagSidebar />
         </view>
       </view>
@@ -79,7 +88,12 @@ function openSeries(name: string) {
             <view
               class="tab"
               :class="{ active: activeCategory === 'all' }"
+              role="button"
+              tabindex="0"
+              :aria-pressed="activeCategory === 'all'"
               @click="selectCategory('all')"
+              @keydown.enter="selectCategory('all')"
+              @keydown.space.prevent="selectCategory('all')"
             >
               <text class="tab-label">全部</text>
               <text class="tab-count">{{ posts.length }}</text>
@@ -89,7 +103,13 @@ function openSeries(name: string) {
               :key="c.name"
               class="tab"
               :class="{ active: activeCategory === c.name, disabled: c.count === 0 }"
+              role="button"
+              :tabindex="c.count > 0 ? 0 : -1"
+              :aria-pressed="activeCategory === c.name"
+              :aria-disabled="c.count === 0"
               @click="c.count > 0 && selectCategory(c.name)"
+              @keydown.enter="c.count > 0 && selectCategory(c.name)"
+              @keydown.space.prevent="c.count > 0 && selectCategory(c.name)"
             >
               <text class="tab-label">{{ c.label }}</text>
               <text class="tab-count">{{ c.count }}</text>
@@ -105,7 +125,12 @@ function openSeries(name: string) {
               <view
                 v-else
                 class="series-card"
+                role="button"
+                tabindex="0"
+                :aria-label="`打开合集 ${it.name}，共 ${it.count} 篇`"
                 @click="openSeries(it.name)"
+                @keydown.enter="openSeries(it.name)"
+                @keydown.space.prevent="openSeries(it.name)"
               >
                 <view class="series-tag">合集</view>
                 <h2 class="series-card-name">{{ it.name }}</h2>

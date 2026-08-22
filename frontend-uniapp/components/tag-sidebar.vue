@@ -19,7 +19,12 @@ function openTag(tag: string) {
         v-for="t in tags"
         :key="t.name"
         class="tag-chip"
+        role="button"
+        tabindex="0"
+        :aria-label="`查看标签 ${t.name}，${t.count} 篇文章`"
         @click="openTag(t.name)"
+        @keydown.enter="openTag(t.name)"
+        @keydown.space.prevent="openTag(t.name)"
       >
         <text class="tag-name">#{{ t.name }}</text>
         <text class="tag-count">{{ t.count }}</text>

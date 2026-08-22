@@ -66,7 +66,11 @@ function sendEmail() {
               :key="l.type"
               class="link"
               :class="`link-${l.type}`"
+              role="button"
+              tabindex="0"
               @click="openLink(l.href)"
+              @keydown.enter="openLink(l.href)"
+              @keydown.space.prevent="openLink(l.href)"
             >
               <text class="link-label">{{ l.label }}</text>
             </view>
@@ -146,8 +150,13 @@ function sendEmail() {
             v-for="t in tags"
             :key="t.name"
             class="tag-chip"
+            role="button"
+            tabindex="0"
+            :aria-label="`查看标签 ${t.name}，${t.count} 篇文章`"
             :data-size="t.count"
             @click="openTag(t.name)"
+            @keydown.enter="openTag(t.name)"
+            @keydown.space.prevent="openTag(t.name)"
           >
             <text class="tag-name">#{{ t.name }}</text>
             <text class="tag-count">{{ t.count }}</text>
@@ -163,13 +172,21 @@ function sendEmail() {
           <view
             v-if="authorInfo.email"
             class="cta-btn primary"
+            role="button"
+            tabindex="0"
             @click="sendEmail"
+            @keydown.enter="sendEmail"
+            @keydown.space.prevent="sendEmail"
           >
             <text>发送邮件</text>
           </view>
           <view
             class="cta-btn"
+            role="button"
+            tabindex="0"
             @click="openLink(authorInfo.github)"
+            @keydown.enter="openLink(authorInfo.github)"
+            @keydown.space.prevent="openLink(authorInfo.github)"
           >
             <text>GitHub @ {{ authorInfo.name }}</text>
           </view>

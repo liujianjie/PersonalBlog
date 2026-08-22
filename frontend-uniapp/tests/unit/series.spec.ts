@@ -5,7 +5,8 @@ import { describe, it, expect } from 'vitest'
 import {
   getAllSeries,
   postsBySeries,
-  collapseSeriesFeed
+  collapseSeriesFeed,
+  seriesContextForPost
 } from '../../composables/series'
 import { posts } from '../../data/posts'
 
@@ -95,6 +96,32 @@ describe('postsBySeries', () => {
 
   it('unknown series returns empty array', () => {
     expect(postsBySeries('nonexistent-series')).toEqual([])
+  })
+})
+
+describe('seriesContextForPost', () => {
+  it('returns previous and next posts for a middle tutorial', () => {
+    const current = posts.find((p) => p.series === 'LearnOpenGL' && p.seriesOrder === 2)!
+    const context = seriesContextForPost(current)
+
+    expect(context?.name).toBe('LearnOpenGL')
+    expect(context?.position).toBe(2)
+    expect(context?.count).toBe(27)
+    expect(context?.previous?.seriesOrder).toBe(1)
+    expect(context?.next?.seriesOrder).toBe(3)
+  })
+
+  it('does not wrap at either end of a series', () => {
+    const first = posts.find((p) => p.series === 'Addressable' && p.seriesOrder === 1)!
+    const last = posts.find((p) => p.series === 'Addressable' && p.seriesOrder === 15)!
+
+    expect(seriesContextForPost(first)?.previous).toBeNull()
+    expect(seriesContextForPost(last)?.next).toBeNull()
+  })
+
+  it('returns null for a standalone post', () => {
+    const standalone = posts.find((p) => !p.series)!
+    expect(seriesContextForPost(standalone)).toBeNull()
   })
 })
 

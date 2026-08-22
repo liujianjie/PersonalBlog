@@ -26,6 +26,15 @@ describe('renderMarkdown', () => {
     expect(html).toContain('hljs-keyword')
   })
 
+  it.each(['cpp', 'c++', 'csharp', 'c#', 'glsl'])(
+    'highlights the article language alias %s',
+    (language) => {
+      const html = renderMarkdown(`\`\`\`${language}\nint main() { return 0; }\n\`\`\``)
+      expect(html).toContain(`class="hljs language-${language}"`)
+      expect(html).toMatch(/hljs-(keyword|type)/)
+    }
+  )
+
   it('falls back to plaintext for unknown language', () => {
     const html = renderMarkdown('```nope\nhello\n```')
     expect(html).toContain('class="hljs language-plaintext"')

@@ -65,13 +65,15 @@ const resultLabel = computed(() => {
         <view class="search-row">
           <input
             class="big-input"
-            type="text"
+            type="search"
+            aria-label="搜索文章"
             v-model="query"
             :placeholder="'输入关键词，回车搜索'"
             :confirm-type="'search'"
             @confirm="newSearch"
+            @keydown.enter="newSearch"
           />
-          <view class="go" @click="newSearch">搜索</view>
+          <view class="go" role="button" tabindex="0" @click="newSearch" @keydown.enter="newSearch" @keydown.space.prevent="newSearch">搜索</view>
         </view>
         <text v-if="query.trim()" class="result-label">"{{ query }}" · {{ resultLabel }}</text>
       </view>
@@ -93,7 +95,12 @@ const resultLabel = computed(() => {
           v-for="h in hits"
           :key="h.id"
           class="hit"
+          role="button"
+          tabindex="0"
+          :aria-label="`阅读文章：${h.title}`"
           @click="openPost(h.id)"
+          @keydown.enter="openPost(h.id)"
+          @keydown.space.prevent="openPost(h.id)"
         >
           <view class="hit-title" v-html="highlight(h.title)" />
           <view class="hit-excerpt" v-html="highlight(h.excerpt)" />

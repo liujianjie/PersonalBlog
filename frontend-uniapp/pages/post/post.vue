@@ -7,14 +7,18 @@ import ArticleToc from '@/components/article-toc.vue'
 import BackToTop from '@/components/back-to-top.vue'
 import { posts } from '@/data/posts'
 import { renderMarkdown } from '@/composables/markdown'
+import { urlEncodePath } from '@/composables/url-encode'
+import { seriesContextForPost } from '@/composables/series'
 import { extractToc, demoteH1ToH2, type TocItem } from '@/composables/toc'
 import {
   applyMetaTags,
   buildPostMetaTags,
+  buildPostStructuredData,
   buildPostUrl,
   clearAppliedMetaTags,
   siteMetaConfig
 } from '@/composables/meta-tags'
+import { restoreSeoPostRoute } from '@/composables/seo-routing'
 import type { Post } from '@/types'
 
 const post = ref<Post | null>(null)
@@ -24,6 +28,7 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 
 const tagList = computed(() => post.value?.tags ?? [])
+const seriesContext = computed(() => post.value ? seriesContextForPost(post.value) : null)
 
 // TOC only shows on long-form articles. Floor: at least 3 h2 sections.
 // Short posts get no TOC noise.
@@ -47,8 +52,10 @@ onLoad((options) => {
   post.value = found
   applyMetaTags(buildPostMetaTags(found, siteMetaConfig), {
     title: `${found.title} — ${siteMetaConfig.siteName}`,
-    canonicalUrl: buildPostUrl(found.id, siteMetaConfig.baseUrl)
+    canonicalUrl: buildPostUrl(found.id, siteMetaConfig.baseUrl),
+    structuredData: buildPostStructuredData(found, siteMetaConfig)
   })
+  restoreSeoPostRoute(found.id)
   void loadContent(found)
 })
 
@@ -65,7 +72,7 @@ async function loadContent(p: Post) {
     if (p.content) {
       raw = renderMarkdown(p.content)
     } else if (p.mdFile) {
-      const res = await fetch(p.mdFile)
+      const res = await fetch(urlEncodePath(p.mdFile))
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const md = await res.text()
       raw = renderMarkdown(md)
@@ -85,6 +92,14 @@ async function loadContent(p: Post) {
 function openTag(tag: string, e: Event) {
   e.stopPropagation()
   uni.navigateTo({ url: `/pages/tag/tag?name=${encodeURIComponent(tag)}` })
+}
+
+function openPost(id: string) {
+  uni.navigateTo({ url: `/pages/post/post?id=${encodeURIComponent(id)}` })
+}
+
+function openSeries(name: string) {
+  uni.navigateTo({ url: `/pages/series/series?name=${encodeURIComponent(name)}` })
 }
 
 onMounted(() => {
@@ -128,11 +143,58 @@ function handleCopyClick(e: Event) {
                 v-for="tag in tagList"
                 :key="tag"
                 class="tag"
+                role="button"
+                tabindex="0"
+                :aria-label="`查看标签：${tag}`"
                 @click="openTag(tag, $event)"
+                @keydown.enter="openTag(tag, $event)"
+                @keydown.space.prevent="openTag(tag, $event)"
               >#{{ tag }}</view>
             </view>
           </header>
           <view class="markdown-body" v-html="html" />
+          <nav v-if="seriesContext" class="series-navigation" aria-label="合集文章导航">
+            <view class="series-navigation__head">
+              <view
+                class="series-navigation__link"
+                role="button"
+                tabindex="0"
+                :aria-label="`查看 ${seriesContext.name} 合集`"
+                @click="openSeries(seriesContext.name)"
+                @keydown.enter="openSeries(seriesContext.name)"
+                @keydown.space.prevent="openSeries(seriesContext.name)"
+              >{{ seriesContext.name }} 合集</view>
+              <text>{{ seriesContext.position }} / {{ seriesContext.count }}</text>
+            </view>
+            <view class="series-navigation__posts">
+              <view
+                v-if="seriesContext.previous"
+                class="series-navigation__post"
+                role="button"
+                tabindex="0"
+                :aria-label="`上一篇：${seriesContext.previous.title}`"
+                @click="openPost(seriesContext.previous.id)"
+                @keydown.enter="openPost(seriesContext.previous.id)"
+                @keydown.space.prevent="openPost(seriesContext.previous.id)"
+              >
+                <text class="series-navigation__label">上一篇</text>
+                <text>{{ seriesContext.previous.title }}</text>
+              </view>
+              <view
+                v-if="seriesContext.next"
+                class="series-navigation__post series-navigation__post--next"
+                role="button"
+                tabindex="0"
+                :aria-label="`下一篇：${seriesContext.next.title}`"
+                @click="openPost(seriesContext.next.id)"
+                @keydown.enter="openPost(seriesContext.next.id)"
+                @keydown.space.prevent="openPost(seriesContext.next.id)"
+              >
+                <text class="series-navigation__label">下一篇</text>
+                <text>{{ seriesContext.next.title }}</text>
+              </view>
+            </view>
+          </nav>
           <GiscusComments :term="post.id" />
         </article>
         <ArticleToc v-if="showToc" :items="toc" class="article-toc-slot" />
@@ -220,6 +282,69 @@ function handleCopyClick(e: Event) {
 }
 .tag:hover {
   background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.series-navigation {
+  margin: 40px 0 24px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.series-navigation__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.series-navigation__link {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.series-navigation__posts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.series-navigation__post {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--fg);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.series-navigation__post--next {
+  grid-column: 2;
+  text-align: right;
+}
+.series-navigation__post:hover {
+  color: var(--accent);
+}
+.series-navigation__label {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .page-container {
+    padding: 24px 16px;
+  }
+  .title {
+    font-size: 26px;
+  }
+  .series-navigation__posts {
+    grid-template-columns: 1fr;
+  }
+  .series-navigation__post--next {
+    grid-column: 1;
+    text-align: left;
+  }
 }
 </style>
 

@@ -3,14 +3,13 @@
 # fail-fast sequence and produces a fresh `site/` mirror at the repo root.
 #
 # Steps (order is load-bearing):
-#   1. gen-feeds.ps1       -> frontend-uniapp/static/{feed.xml,sitemap.xml}
-#   2. gen-search-index.mjs -> frontend-uniapp/static/search-index.json
-#   3. uni-run.mjs build   -> frontend-uniapp/dist/build/h5/  (bundles static/)
+#   1. gen-search-index.mjs -> frontend-uniapp/static/search-index.json
+#   2. uni-run.mjs build   -> frontend-uniapp/dist/build/h5/  (bundles static/)
+#   3. gen-seo-pages.mjs   -> prerendered HTML + root discovery files
 #   4. robocopy            -> site/  (true mirror, deletes orphans via /MIR)
 #
-# Steps 1+2 must run BEFORE the build so the freshly generated static
-# artifacts get bundled into dist/build/h5/static/. Otherwise robocopy
-# would publish stale feed.xml / search-index.json from the previous build.
+# Search generation runs before build so search-index.json is bundled.
+# SEO rendering runs after build because it augments the final hashed shell.
 #
 # Pure ASCII script (Windows PowerShell 5.x ANSI parse trap, see SPEC #5
 # and sibling project deployment notes).
@@ -87,15 +86,7 @@ Write-Host "[publish] frontend  = $frontDir"
 Write-Host "[publish] build out = $buildDir"
 Write-Host "[publish] site      = $siteDir"
 
-# ---- Step 1: feeds (RSS + sitemap) ----
-Step 'gen-feeds.ps1 (RSS 2.0 + sitemap.xml)' {
-    $feedsScript = Join-Path $PSScriptRoot 'gen-feeds.ps1'
-    if (-not (Test-Path $feedsScript)) { throw "missing $feedsScript" }
-    & $psExe -NoProfile -ExecutionPolicy Bypass -File $feedsScript
-    if ($LASTEXITCODE -ne 0) { throw "gen-feeds.ps1 exited $LASTEXITCODE" }
-}
-
-# ---- Step 2: search index ----
+# ---- Step 1: search index ----
 Step 'gen-search-index.mjs (MiniSearch JSON)' {
     $indexScript = Join-Path $frontDir 'scripts\gen-search-index.mjs'
     if (-not (Test-Path $indexScript)) { throw "missing $indexScript" }
@@ -108,7 +99,7 @@ Step 'gen-search-index.mjs (MiniSearch JSON)' {
     }
 }
 
-# ---- Step 3: uni build (h5) ----
+# ---- Step 2: uni build (h5) ----
 Step 'build:h5 (uni-run.mjs build)' {
     $uniScript = Join-Path $frontDir 'scripts\uni-run.mjs'
     if (-not (Test-Path $uniScript)) { throw "missing $uniScript" }
@@ -121,6 +112,19 @@ Step 'build:h5 (uni-run.mjs build)' {
     }
     if (-not (Test-Path (Join-Path $buildDir 'index.html'))) {
         throw "build did not produce $buildDir\index.html"
+    }
+}
+
+# ---- Step 3: static SEO pages and discovery files ----
+Step 'gen-seo-pages.mjs (prerender + RSS + sitemap + robots)' {
+    $seoScript = Join-Path $frontDir 'scripts\gen-seo-pages.mjs'
+    if (-not (Test-Path $seoScript)) { throw "missing $seoScript" }
+    Push-Location $frontDir
+    try {
+        & $nodeExe $seoScript
+        if ($LASTEXITCODE -ne 0) { throw "gen-seo-pages.mjs exited $LASTEXITCODE" }
+    } finally {
+        Pop-Location
     }
 }
 
@@ -146,9 +150,13 @@ Step "robocopy $buildDir -> $siteDir (/MIR)" {
 # ---- Verify expected artifacts in site/ ----
 $expected = @(
     'index.html',
+    'feed.xml',
+    'sitemap.xml',
+    'robots.txt',
     'static\feed.xml',
     'static\sitemap.xml',
-    'static\search-index.json'
+    'static\search-index.json',
+    'post\161\index.html'
 )
 $missing = @()
 foreach ($rel in $expected) {

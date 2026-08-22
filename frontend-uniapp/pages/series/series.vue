@@ -51,7 +51,12 @@ function goHome() {
             v-for="s in allSeries"
             :key="s.name"
             class="series-card"
+            role="button"
+            tabindex="0"
+            :aria-label="`打开合集 ${s.name}，共 ${s.count} 篇`"
             @click="openSeries(s.name)"
+            @keydown.enter="openSeries(s.name)"
+            @keydown.space.prevent="openSeries(s.name)"
           >
             <h2 class="series-name">{{ s.name }}</h2>
             <view class="series-meta">
@@ -70,14 +75,19 @@ function goHome() {
         </view>
         <view v-if="posts.length === 0" class="empty">
           <text>未找到该合集。</text>
-          <view class="back" @click="goHome">返回首页</view>
+          <view class="back" role="button" tabindex="0" @click="goHome" @keydown.enter="goHome" @keydown.space.prevent="goHome">返回首页</view>
         </view>
         <view v-else class="post-list">
           <view
             v-for="p in posts"
             :key="p.id"
             class="post-row"
+            role="button"
+            tabindex="0"
+            :aria-label="`阅读文章：${p.title}`"
             @click="openPost(p.id)"
+            @keydown.enter="openPost(p.id)"
+            @keydown.space.prevent="openPost(p.id)"
           >
             <text class="order" v-if="p.seriesOrder">
               {{ p.seriesOrder }}

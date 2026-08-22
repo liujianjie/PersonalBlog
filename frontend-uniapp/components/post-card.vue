@@ -5,19 +5,27 @@ import type { Post } from '@/types'
 const props = defineProps<{ post: Post }>()
 
 const tagList = computed(() => props.post.tags ?? [])
+const postUrl = computed(() => `/post/${encodeURIComponent(props.post.id)}/`)
 
-function open() {
+function open(e: Event) {
+  e.preventDefault()
   uni.navigateTo({ url: `/pages/post/post?id=${encodeURIComponent(props.post.id)}` })
 }
 
 function openTag(tag: string, e: Event) {
+  e.preventDefault()
   e.stopPropagation()
   uni.navigateTo({ url: `/pages/tag/tag?name=${encodeURIComponent(tag)}` })
 }
 </script>
 
 <template>
-  <view class="post-card" @click="open">
+  <a
+    class="post-card"
+    :href="postUrl"
+    :aria-label="`阅读文章：${post.title}`"
+    @click="open"
+  >
     <h2 class="title">{{ post.title }}</h2>
     <p class="excerpt">{{ post.excerpt }}</p>
     <view class="meta">
@@ -30,10 +38,15 @@ function openTag(tag: string, e: Event) {
         v-for="tag in tagList"
         :key="tag"
         class="tag"
+        role="button"
+        tabindex="0"
+        :aria-label="`查看标签：${tag}`"
         @click="openTag(tag, $event)"
+        @keydown.enter="openTag(tag, $event)"
+        @keydown.space.prevent="openTag(tag, $event)"
       >#{{ tag }}</text>
     </view>
-  </view>
+  </a>
 </template>
 
 <style scoped>
@@ -47,6 +60,8 @@ function openTag(tag: string, e: Event) {
   background: var(--bg);
   cursor: pointer;
   transition: border-color 0.15s, transform 0.15s;
+  color: inherit;
+  text-decoration: none;
 }
 .post-card:hover {
   border-color: var(--accent);

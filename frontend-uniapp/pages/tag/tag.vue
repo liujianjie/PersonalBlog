@@ -34,8 +34,13 @@ function clearTag() {
             v-for="t in tags"
             :key="t.name"
             class="tag-chip"
+            role="button"
+            tabindex="0"
+            :aria-label="`查看标签 ${t.name}，${t.count} 篇文章`"
             :data-size="t.count"
             @click="openTag(t.name)"
+            @keydown.enter="openTag(t.name)"
+            @keydown.space.prevent="openTag(t.name)"
           >
             <text class="tag-name">#{{ t.name }}</text>
             <text class="tag-count">{{ t.count }}</text>
@@ -44,7 +49,7 @@ function clearTag() {
       </view>
       <view v-else class="filtered-view">
         <view class="filtered-head">
-          <text class="back" @click="clearTag">← 全部标签</text>
+          <text class="back" role="button" tabindex="0" @click="clearTag" @keydown.enter="clearTag" @keydown.space.prevent="clearTag">← 全部标签</text>
           <h1 class="title">#{{ selectedTag }}</h1>
           <text class="count">{{ postsForTag.length }} 篇</text>
         </view>

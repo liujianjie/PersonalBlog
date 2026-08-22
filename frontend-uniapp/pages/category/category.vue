@@ -41,7 +41,7 @@ function goHome() {
       <view v-if="!category" class="invalid">
         <h1 class="title">未指定分类</h1>
         <text class="hint">URL 缺少 ?name= 参数,或参数不在合法分类列表中。</text>
-        <view class="back" @click="goHome">返回首页</view>
+        <view class="back" role="button" tabindex="0" @click="goHome" @keydown.enter="goHome" @keydown.space.prevent="goHome">返回首页</view>
       </view>
       <template v-else>
         <view class="page-head">

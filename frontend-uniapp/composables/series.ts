@@ -45,6 +45,31 @@ export function postsBySeries(name: string): Post[] {
     })
 }
 
+export interface SeriesContext {
+  name: string
+  position: number
+  count: number
+  previous: Post | null
+  next: Post | null
+}
+
+/** Navigation context for a post inside an ordered series. */
+export function seriesContextForPost(post: Post): SeriesContext | null {
+  if (!post.series) return null
+
+  const seriesPosts = postsBySeries(post.series)
+  const index = seriesPosts.findIndex((candidate) => candidate.id === post.id)
+  if (index < 0) return null
+
+  return {
+    name: post.series,
+    position: index + 1,
+    count: seriesPosts.length,
+    previous: seriesPosts[index - 1] ?? null,
+    next: seriesPosts[index + 1] ?? null
+  }
+}
+
 /** "Collapse" feed: posts in a series fold to a single representative
  *  (the latest one), so the home grid shows a series card instead of
  *  N near-duplicate cards. Posts without a series pass through unchanged.

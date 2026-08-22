@@ -18,14 +18,24 @@ function onKey(e: any) {
   <view class="search-box">
     <input
       class="search-input"
-      type="text"
+      type="search"
+      aria-label="搜索文章"
       v-model="query"
       placeholder="搜索文章…"
       :confirm-type="'search'"
       @confirm="submit"
       @keydown="onKey"
     />
-    <view class="search-go" @click="submit" :title="'搜索'">⌕</view>
+    <view
+      class="search-go"
+      role="button"
+      tabindex="0"
+      aria-label="提交搜索"
+      @click="submit"
+      @keydown.enter="submit"
+      @keydown.space.prevent="submit"
+      :title="'搜索'"
+    >⌕</view>
   </view>
 </template>
 
@@ -70,7 +80,7 @@ function onKey(e: any) {
 }
 @media (max-width: 640px) {
   .search-input {
-    width: 120px;
+    min-width: 0;
   }
 }
 </style>

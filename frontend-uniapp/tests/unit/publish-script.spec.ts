@@ -2,7 +2,7 @@
 // We can't realistically run the full script in CI (real build takes ~1min),
 // so this test validates the script's structural contract:
 //   - fail-fast (-ErrorActionPreference Stop OR explicit exit-on-failure)
-//   - invokes the four required steps in correct order
+//   - invokes the required steps in correct order
 //   - pure ASCII (Windows PS 5.x CP936/GBK trap)
 //   - resolves paths relative to repo root (script lives in scripts/)
 // End-to-end behavior is verified once manually: run publish.ps1 and
@@ -31,8 +31,8 @@ describe('scripts/publish.ps1', () => {
     expect(src).toMatch(/\$ErrorActionPreference\s*=\s*'Stop'/)
   })
 
-  it('invokes gen-feeds.ps1', () => {
-    expect(src).toMatch(/gen-feeds\.ps1/)
+  it('invokes the SEO static renderer', () => {
+    expect(src).toMatch(/gen-seo-pages\.mjs/)
   })
 
   it('invokes gen-search-index.mjs', () => {
@@ -52,17 +52,15 @@ describe('scripts/publish.ps1', () => {
     expect(src).toMatch(/\/MIR\b/i)
   })
 
-  it('runs static generators BEFORE build (so static/ files get bundled)', () => {
-    // The two generators write to frontend-uniapp/static/, which the build
-    // then copies into dist/build/h5/static/. Order matters.
-    const idxFeeds = src.indexOf('gen-feeds.ps1')
-    const idxIndex = src.indexOf('gen-search-index.mjs')
-    const idxBuild = Math.max(src.indexOf('build:h5'), src.indexOf('uni-run.mjs'))
-    expect(idxFeeds, 'gen-feeds.ps1 not found').toBeGreaterThan(-1)
+  it('runs search generation before build and SEO rendering after build', () => {
+    const idxIndex = src.lastIndexOf('gen-search-index.mjs')
+    const idxBuild = Math.max(src.lastIndexOf('build:h5'), src.lastIndexOf('uni-run.mjs'))
+    const idxSeo = src.lastIndexOf('gen-seo-pages.mjs')
     expect(idxIndex, 'gen-search-index.mjs not found').toBeGreaterThan(-1)
     expect(idxBuild, 'build invocation not found').toBeGreaterThan(-1)
-    expect(idxFeeds).toBeLessThan(idxBuild)
+    expect(idxSeo, 'gen-seo-pages.mjs not found').toBeGreaterThan(-1)
     expect(idxIndex).toBeLessThan(idxBuild)
+    expect(idxSeo).toBeGreaterThan(idxBuild)
   })
 
   it('robocopy comes last (after build)', () => {
@@ -73,6 +71,7 @@ describe('scripts/publish.ps1', () => {
     )
     const idxRobo = src.toLowerCase().lastIndexOf('robocopy')
     expect(idxRobo).toBeGreaterThan(idxBuild)
+    expect(idxRobo).toBeGreaterThan(src.lastIndexOf('gen-seo-pages.mjs'))
   })
 
   it('treats robocopy exit codes 0-7 as success (not failure)', () => {

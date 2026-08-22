@@ -2,21 +2,21 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Personal Blog</title>
     <meta name="theme-color" content="#2563eb" />
     <meta name="application-name" content="Personal Blog" />
     <meta name="description" content="技术笔记 · Unity / OpenGL / 计算机基础" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="alternate" type="application/rss+xml" title="Personal Blog RSS" href="/feed.xml" />
 
     <!-- F9 (SPEC §13.7 P3): static OG / Twitter Card / canonical fallback.
          Headless social crawlers (微信 / Twitter / Discord / Slack / Telegram)
          do NOT execute JS, so they only see this HTML shell. post.vue
          overrides these at runtime for JS-capable crawlers via
          composables/meta-tags.ts. og:image must be an absolute URL —
-         owner needs to upload a 1200x630 PNG to static/images/og-default.png
-         (or change the path here to a hosted image) for cards to render
-         with a hero image; until then, social platforms fall back to a
-         no-image card. -->
+         static/images/og-default.png is the 1200x630 fallback used when an
+         article does not define its own cover image. -->
     <link rel="canonical" href="https://blog.multilab.cc/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Personal Blog" />

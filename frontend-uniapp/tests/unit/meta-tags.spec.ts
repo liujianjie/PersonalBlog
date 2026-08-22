@@ -10,6 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import {
   siteMetaConfig,
   buildPostMetaTags,
+  buildPostStructuredData,
   buildSiteMetaTags,
   applyMetaTags,
   clearAppliedMetaTags,
@@ -86,7 +87,7 @@ describe('buildPostMetaTags()', () => {
   it('emits og:url as absolute production URL with post id', () => {
     const tags = buildPostMetaTags(samplePost, config)
     const og = tags.find((t) => t.property === 'og:url')
-    expect(og?.content).toBe('https://blog.multilab.cc/pages/post/post?id=addressable-8')
+    expect(og?.content).toBe('https://blog.multilab.cc/post/addressable-8/')
   })
 
   it('falls back to siteMetaConfig.defaultImage when post has no coverImage', () => {
@@ -352,5 +353,41 @@ describe('applyMetaTags() — Issue A: override static fallback', () => {
     expect(og?.content).toBe('Personal Blog')
     expect(og?.getAttribute(MANAGED_META_ATTR)).toBeNull()
     expect(document.title).toBe('Personal Blog')
+  })
+})
+
+describe('buildPostStructuredData()', () => {
+  it('builds BlogPosting JSON-LD with the canonical URL and visible metadata', () => {
+    const data = buildPostStructuredData(samplePost, config)
+
+    expect(data).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: samplePost.title,
+      description: samplePost.excerpt,
+      datePublished: samplePost.date,
+      mainEntityOfPage: 'https://blog.multilab.cc/post/addressable-8/',
+      author: {
+        '@type': 'Person',
+        name: samplePost.author
+      }
+    })
+  })
+
+  it('replaces static JSON-LD instead of leaving duplicate structured data', () => {
+    const fallback = document.createElement('script')
+    fallback.type = 'application/ld+json'
+    fallback.textContent = '{"@type":"BlogPosting","headline":"Static"}'
+    document.head.appendChild(fallback)
+
+    applyMetaTags([], {
+      title: 'Runtime',
+      canonicalUrl: 'https://x/y',
+      structuredData: { '@type': 'BlogPosting', headline: 'Runtime' }
+    })
+
+    const scripts = document.head.querySelectorAll('script[type="application/ld+json"]')
+    expect(scripts).toHaveLength(1)
+    expect(scripts[0].textContent).toContain('Runtime')
   })
 })

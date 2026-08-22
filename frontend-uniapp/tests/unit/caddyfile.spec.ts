@@ -33,9 +33,26 @@ describe('configs/Caddyfile', () => {
     expect(src).toMatch(/try_files\s+\{path\}\s+\/index\.html/)
   })
 
+  it('serves only generated /post/* pages and returns 404 for unknown ids', () => {
+    expect(src).toMatch(/handle\s+\/post\/\*/)
+    expect(src).toMatch(/try_files\s+\{path\}\s+\{path\}\/index\.html\s+=404/)
+  })
+
   it('enables gzip compression', () => {
     // Caddy v2: `encode gzip` (or `encode zstd gzip`).
     expect(src).toMatch(/^\s*encode(?=\s)[^#\n]*\bgzip\b/m)
+  })
+
+  it('adds baseline browser security headers', () => {
+    expect(src).toMatch(/X-Content-Type-Options\s+nosniff/i)
+    expect(src).toMatch(/Referrer-Policy\s+strict-origin-when-cross-origin/i)
+    expect(src).toMatch(/X-Frame-Options\s+SAMEORIGIN/i)
+    expect(src).toMatch(/Permissions-Policy/i)
+  })
+
+  it('caches hashed build assets immutably and static content conservatively', () => {
+    expect(src).toMatch(/handle\s+\/assets\/\*[\s\S]*?max-age=31536000[\s\S]*?immutable/i)
+    expect(src).toMatch(/handle\s+\/static\/\*[\s\S]*?max-age=3600/i)
   })
 
   it('sets UTF-8 charset for text responses', () => {

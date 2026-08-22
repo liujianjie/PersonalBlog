@@ -27,7 +27,10 @@ describe('post-card.vue tag chip click behavior (F2)', () => {
   })
 
   it('outer post-card has its own @click distinct from openTag', () => {
-    // The card-level click goes to `open` (post detail).
-    expect(src).toMatch(/<view\s+class="post-card"[^>]*@click="open"/)
+    // A real href lets crawlers discover the canonical URL; click handling
+    // keeps the existing in-app navigation experience.
+    expect(src).toMatch(/<a\s+class="post-card"[^>]*:href="postUrl"[^>]*@click="open"/)
+    expect(src).toMatch(/function\s+open\([^)]*Event[^)]*\)[\s\S]{0,120}preventDefault/)
+    expect(src).toMatch(/\/post\/\$\{encodeURIComponent\(props\.post\.id\)\}\//)
   })
 })

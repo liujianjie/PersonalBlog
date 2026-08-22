@@ -44,6 +44,8 @@ export interface ApplyMetaOptions {
   title: string
   /** Absolute URL for <link rel="canonical">. */
   canonicalUrl: string
+  /** Optional schema.org JSON-LD associated with the current page. */
+  structuredData?: Record<string, unknown>
 }
 
 /** data-* attribute used to mark meta we manage so we can clean them up. */
@@ -93,7 +95,31 @@ function toAbsoluteUrl(input: string, baseUrl: string): string {
  * Pages route is `/pages/post/post?id=<id>`.
  */
 export function buildPostUrl(postId: string, baseUrl: string): string {
-  return `${baseUrl}/pages/post/post?id=${encodeURIComponent(postId)}`
+  return `${baseUrl}/post/${encodeURIComponent(postId)}/`
+}
+
+/** Build schema.org data from fields that are also visible on the page. */
+export function buildPostStructuredData(
+  post: Post,
+  config: SiteMetaConfig
+): Record<string, unknown> {
+  const url = buildPostUrl(post.id, config.baseUrl)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    image: [toAbsoluteUrl(post.coverImage ?? config.defaultImage, config.baseUrl)],
+    datePublished: post.date,
+    author: {
+      '@type': 'Person',
+      name: post.author
+    },
+    keywords: post.tags,
+    inLanguage: 'zh-CN',
+    mainEntityOfPage: url,
+    url
+  }
 }
 
 /** Build OG + Twitter + article:* meta tags for a single post. */
@@ -181,6 +207,9 @@ export function applyMetaTags(tags: MetaTag[], opts: ApplyMetaOptions): void {
     detachUnmanaged(selector)
   }
   detachUnmanaged('link[rel="canonical"]')
+  if (opts.structuredData) {
+    detachUnmanaged('script[type="application/ld+json"]')
+  }
 
   // Stash the current title so clear can restore it (non-article pages and
   // SPA back-navigation should see the index.html <title>).
@@ -201,6 +230,14 @@ export function applyMetaTags(tags: MetaTag[], opts: ApplyMetaOptions): void {
   canonical.setAttribute('href', opts.canonicalUrl)
   canonical.setAttribute(MANAGED_META_ATTR, '1')
   document.head.appendChild(canonical)
+
+  if (opts.structuredData) {
+    const script = document.createElement('script')
+    script.setAttribute('type', 'application/ld+json')
+    script.setAttribute(MANAGED_META_ATTR, '1')
+    script.textContent = JSON.stringify(opts.structuredData)
+    document.head.appendChild(script)
+  }
 }
 
 /** Detach unmanaged head elements matching the selector into the stash. */

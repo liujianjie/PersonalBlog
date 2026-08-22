@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { onLaunch } from '@dcloudio/uni-app'
 import { useThemeStore } from '@/stores/theme'
+import { consumeSeoPostId } from '@/composables/seo-routing'
 
 const theme = useThemeStore()
 let stopSystemListener: (() => void) | null = null
 
 onLaunch(() => {
   stopSystemListener = theme.listenSystemPreference()
+  const postId = consumeSeoPostId()
+  if (postId) {
+    uni.reLaunch({
+      url: `/pages/post/post?id=${encodeURIComponent(postId)}`
+    })
+  }
 })
 </script>
 

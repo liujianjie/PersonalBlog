@@ -77,3 +77,17 @@ describe('index.html — canonical link (F9)', () => {
     )
   })
 })
+
+describe('index.html — search discovery', () => {
+  it('advertises the root RSS feed', () => {
+    expect(indexSrc).toMatch(
+      /<link\s+rel=["']alternate["'][^>]+type=["']application\/rss\+xml["'][^>]+href=["']\/feed\.xml["']/
+    )
+  })
+
+  it('allows indexing with large image previews', () => {
+    expect(indexSrc).toMatch(
+      /<meta\s+name=["']robots["']\s+content=["']index,follow,max-image-preview:large["']/
+    )
+  })
+})

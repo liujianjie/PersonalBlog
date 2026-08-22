@@ -1,7 +1,16 @@
 import { Marked } from 'marked'
-import hljs from 'highlight.js'
+import hljs from 'highlight.js/lib/core'
+import cpp from 'highlight.js/lib/languages/cpp'
+import csharp from 'highlight.js/lib/languages/csharp'
+import glsl from 'highlight.js/lib/languages/glsl'
+import javascript from 'highlight.js/lib/languages/javascript'
 import markedKatex from 'marked-katex-extension'
 import { urlEncodePath } from './url-encode'
+
+hljs.registerLanguage('cpp', cpp)
+hljs.registerLanguage('csharp', csharp)
+hljs.registerLanguage('glsl', glsl)
+hljs.registerLanguage('javascript', javascript)
 
 const marked = new Marked({
   gfm: true,
@@ -31,7 +40,9 @@ marked.use({
       const language = requested && hljs.getLanguage(requested) ? requested : 'plaintext'
       let highlighted: string
       try {
-        highlighted = hljs.highlight(text, { language, ignoreIllegals: true }).value
+        highlighted = language === 'plaintext'
+          ? escapeHtml(text)
+          : hljs.highlight(text, { language, ignoreIllegals: true }).value
       } catch {
         highlighted = escapeHtml(text)
       }

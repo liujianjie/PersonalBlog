@@ -23,7 +23,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <view v-if="visible" class="back-to-top" @click="scrollToTop">
+  <view
+    v-if="visible"
+    class="back-to-top"
+    role="button"
+    tabindex="0"
+    aria-label="返回页面顶部"
+    @click="scrollToTop"
+    @keydown.enter="scrollToTop"
+    @keydown.space.prevent="scrollToTop"
+  >
     <text class="arrow">↑</text>
   </view>
 </template>
