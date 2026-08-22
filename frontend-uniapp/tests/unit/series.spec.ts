@@ -31,6 +31,20 @@ describe('posts.ts series migration', () => {
     expect(set.size).toBe(orders.length)
   })
 
+  it('all 27 LearnOpenGL posts belong to the LearnOpenGL series', () => {
+    const learnOpenGL = posts.filter((p) => p.title.startsWith('LearnOpenGL-'))
+    expect(learnOpenGL).toHaveLength(27)
+    expect(learnOpenGL.every((p) => p.series === 'LearnOpenGL')).toBe(true)
+  })
+
+  it('LearnOpenGL has a unique continuous seriesOrder from 1 to 27', () => {
+    const orders = posts
+      .filter((p) => p.series === 'LearnOpenGL')
+      .map((p) => p.seriesOrder)
+      .sort((a, b) => (a ?? 0) - (b ?? 0))
+    expect(orders).toEqual(Array.from({ length: 27 }, (_, i) => i + 1))
+  })
+
   it('non-series posts keep series undefined', () => {
     const nonSeries = posts.filter((p) => !p.series)
     expect(nonSeries.length).toBeGreaterThan(0)
@@ -72,6 +86,13 @@ describe('postsBySeries', () => {
     expect(list[list.length - 1].seriesOrder).toBe(15)
   })
 
+  it('LearnOpenGL follows tutorial order from 1.4 through 5.1', () => {
+    const list = postsBySeries('LearnOpenGL')
+    expect(list).toHaveLength(27)
+    expect(list[0].title).toBe('LearnOpenGL-1.4.三角形')
+    expect(list[list.length - 1].title).toBe('LearnOpenGL-5.1Blinn-Phong')
+  })
+
   it('unknown series returns empty array', () => {
     expect(postsBySeries('nonexistent-series')).toEqual([])
   })
@@ -92,6 +113,15 @@ describe('collapseSeriesFeed', () => {
       (it) => it.kind === 'series' && it.name === 'Addressable'
     )
     expect(adr?.kind === 'series' && adr.count).toBe(15)
+  })
+
+  it('LearnOpenGL contributes one series card with 27 posts', () => {
+    const feed = collapseSeriesFeed()
+    const learnOpenGL = feed.filter(
+      (it) => it.kind === 'series' && it.name === 'LearnOpenGL'
+    )
+    expect(learnOpenGL).toHaveLength(1)
+    expect(learnOpenGL[0].kind === 'series' && learnOpenGL[0].count).toBe(27)
   })
 
   it('total feed items = (non-series posts) + (number of series)', () => {

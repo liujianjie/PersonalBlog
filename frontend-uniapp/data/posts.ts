@@ -2216,6 +2216,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 1,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-1.4.三角形.md'
   },
   {
@@ -2227,6 +2229,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 2,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-1.5.着色器.md'
   },
   {
@@ -2238,6 +2242,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 3,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-1.6纹理.md'
   },
   {
@@ -2249,6 +2255,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 4,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-1.7变换.md'
   },
   {
@@ -2260,6 +2268,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 5,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-1.8坐标系统.md'
   },
   {
@@ -2271,6 +2281,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 6,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-1.9摄像机.md'
   },
   {
@@ -2282,6 +2294,8 @@ git revert <commit>
     author: '博主',
     readTime: 4,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 7,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-2.1颜色.md'
   },
   {
@@ -2293,6 +2307,8 @@ git revert <commit>
     author: '博主',
     readTime: 8,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 8,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-2.2基础光照.md'
   },
   {
@@ -2304,6 +2320,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 9,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-2.3材质.md'
   },
   {
@@ -2315,6 +2333,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 10,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-2.4光照贴图.md'
   },
   {
@@ -2326,6 +2346,8 @@ git revert <commit>
     author: '博主',
     readTime: 8,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 11,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-2.5投光物.md'
   },
   {
@@ -2337,6 +2359,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 12,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-2.6多光源.md'
   },
   {
@@ -2348,6 +2372,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 13,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-3.1Assimp.md'
   },
   {
@@ -2359,6 +2385,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 14,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-3.2Mesh.md'
   },
   {
@@ -2370,6 +2398,8 @@ git revert <commit>
     author: '博主',
     readTime: 8,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 15,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-3.3模型加载.md'
   },
   {
@@ -2381,6 +2411,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 16,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.1深度测试.md'
   },
   {
@@ -2392,6 +2424,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 17,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.2模板测试.md'
   },
   {
@@ -2403,6 +2437,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 18,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.3混合.md'
   },
   {
@@ -2414,6 +2450,8 @@ git revert <commit>
     author: '博主',
     readTime: 5,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 19,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.4面剔除.md'
   },
   {
@@ -2425,6 +2463,8 @@ git revert <commit>
     author: '博主',
     readTime: 8,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 20,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.5帧缓冲.md'
   },
   {
@@ -2436,6 +2476,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 21,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.6天空盒.md'
   },
   {
@@ -2447,6 +2489,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 22,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.7高级数据.md'
   },
   {
@@ -2458,6 +2502,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 23,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.8高级GLSL.md'
   },
   {
@@ -2469,6 +2515,8 @@ git revert <commit>
     author: '博主',
     readTime: 8,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 24,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.9几何着色器.md'
   },
   {
@@ -2480,6 +2528,8 @@ git revert <commit>
     author: '博主',
     readTime: 7,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 25,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.10实例化.md'
   },
   {
@@ -2491,6 +2541,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 26,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-4.11抗锯齿.md'
   },
   {
@@ -2502,6 +2554,8 @@ git revert <commit>
     author: '博主',
     readTime: 6,
     category: 'tech',
+    series: 'LearnOpenGL',
+    seriesOrder: 27,
     mdFile: '/static/posts/计算机图形学/LearnOpenGL/LearnOpenGL-5.1Blinn-Phong.md'
   },
   {
