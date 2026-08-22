@@ -45,6 +45,17 @@ describe('scripts/install-services.ps1', () => {
     expect(src).toMatch(/nssm[^\n]*set/)
   })
 
+  it('explicitly writes and verifies the NSSM Application value', () => {
+    // The service entry can survive while Parameters\\Application is missing.
+    // In that state NSSM receives START but fails with file-not-found.
+    expect(src).toMatch(/set\s+\$Name\s+Application\s+\$AppExe/i)
+    expect(src).toMatch(/get\s+\$Name\s+Application/i)
+  })
+
+  it('normalizes NUL characters from NSSM 2.24 UTF-16 output', () => {
+    expect(src).toMatch(/-replace\s+"`0"/)
+  })
+
   it('configures Automatic startup', () => {
     expect(src).toMatch(/Start\s+SERVICE_AUTO_START|AutomaticStartup|set\s+\S+\s+Start\s+/i)
   })

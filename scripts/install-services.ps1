@@ -114,6 +114,11 @@ function Install-NssmService {
     & $nssmExe install $Name $AppExe $AppArgs
     if ($LASTEXITCODE -ne 0) { throw "nssm install $Name failed: $LASTEXITCODE" }
 
+    # Set Application explicitly instead of relying only on `nssm install`.
+    # A service entry can remain registered while this value is missing; NSSM
+    # then receives START but exits with ERROR_FILE_NOT_FOUND (event 1018).
+    & $nssmExe set $Name Application $AppExe              | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "nssm set $Name Application failed: $LASTEXITCODE" }
     & $nssmExe set $Name AppDirectory $WorkDir            | Out-Null
     & $nssmExe set $Name AppStdout    $StdoutLog          | Out-Null
     & $nssmExe set $Name AppStderr    $StderrLog          | Out-Null
@@ -127,6 +132,13 @@ function Install-NssmService {
     # Restart on crash.
     & $nssmExe set $Name AppExit Default Restart          | Out-Null
     & $nssmExe set $Name AppRestartDelay 5000             | Out-Null
+
+    # NSSM 2.24 emits UTF-16 text. PowerShell 7 can preserve the interleaved
+    # NUL characters when capturing native output, so normalize before compare.
+    $registeredApp = (((& $nssmExe get $Name Application) | Out-String) -replace "`0", '').Trim()
+    if ($LASTEXITCODE -ne 0 -or $registeredApp -ne $AppExe) {
+        throw "nssm get $Name Application mismatch: expected $AppExe, got $registeredApp"
+    }
 
     Write-Host "[install-services] $Name configured" -ForegroundColor Green
 }
