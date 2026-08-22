@@ -2,6 +2,17 @@
 
 export const posts: Post[] = [
   {
+    id: '162',
+    title: 'C++模板参数包、函数参数包与展开式',
+    excerpt: '从 Unity 实体组件复制问题出发，逐步理解模板参数包推导与转发，以及使用 Lambda 和 C++17 折叠表达式展开参数包。',
+    date: '2023-02-11',
+    tags: ['C++', '模板', '参数包', '游戏引擎'],
+    author: '博主',
+    readTime: 10,
+    category: 'tech',
+    mdFile: '/static/posts/IT/0.杂项文章/CSDNBLOG/202302101.C++模板参数包 函数参数包 展开式.md'
+  },
+  {
     id: '161',
     title: 'Hazel游戏引擎（123）C#脚本属性在编辑器面板可见',
     excerpt: '为完成在编辑器面板上可以显示C#脚本类的属性，对属性的值修改，C#脚本会热更新（mono4.5api支持）',
