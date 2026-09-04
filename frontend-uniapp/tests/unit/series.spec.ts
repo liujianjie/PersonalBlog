@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   getAllSeries,
+  getSeriesGroups,
   postsBySeries,
   collapseSeriesFeed,
   seriesContextForPost
@@ -44,6 +45,16 @@ describe('posts.ts series migration', () => {
       .map((p) => p.seriesOrder)
       .sort((a, b) => (a ?? 0) - (b ?? 0))
     expect(orders).toEqual(Array.from({ length: 27 }, (_, i) => i + 1))
+  })
+
+  it('groups the imported C++ and learning-heavy corpus into focused collections', () => {
+    expect(posts.filter((p) => p.series === 'C++ Primer 第5版')).toHaveLength(13)
+    expect(posts.filter((p) => p.series === '数据结构与算法')).toHaveLength(13)
+    expect(posts.filter((p) => p.series === '课程设计作品')).toHaveLength(14)
+    expect(posts.filter((p) => p.series === '微信小程序开发')).toHaveLength(5)
+    expect(posts.filter((p) => p.series === 'Python 学习笔记')).toHaveLength(5)
+    expect(posts.filter((p) => p.series === 'Unity 与 C# 笔记')).toHaveLength(4)
+    expect(posts.filter((p) => p.series === 'Android 开发')).toHaveLength(3)
   })
 
   it('non-series posts keep series undefined', () => {
@@ -99,6 +110,25 @@ describe('postsBySeries', () => {
   })
 })
 
+describe('getSeriesGroups', () => {
+  it('puts the large C++ corpus in a dedicated group', () => {
+    const cppGroup = getSeriesGroups().find((group) => group.label === 'C++ 与游戏引擎')
+
+    expect(cppGroup?.series.map((series) => series.name)).toEqual(
+      expect.arrayContaining(['Hazel', 'C++ Primer 第5版'])
+    )
+    expect(cppGroup?.postCount).toBeGreaterThan(100)
+  })
+
+  it('keeps Unity, graphics and project collections in separate groups', () => {
+    const groups = getSeriesGroups()
+
+    expect(groups.find((group) => group.label === 'Unity 开发')?.series.length).toBeGreaterThan(0)
+    expect(groups.find((group) => group.label === '图形与渲染')?.series.length).toBeGreaterThan(0)
+    expect(groups.find((group) => group.label === '项目实践')?.series.length).toBeGreaterThan(0)
+  })
+})
+
 describe('seriesContextForPost', () => {
   it('returns previous and next posts for a middle tutorial', () => {
     const current = posts.find((p) => p.series === 'LearnOpenGL' && p.seriesOrder === 2)!
@@ -126,6 +156,15 @@ describe('seriesContextForPost', () => {
 })
 
 describe('collapseSeriesFeed', () => {
+  it('collapses only the supplied category subset', () => {
+    const learnOpenGLOnly = posts.filter((p) => p.series === 'LearnOpenGL')
+    const feed = collapseSeriesFeed(learnOpenGLOnly)
+
+    expect(feed).toHaveLength(1)
+    expect(feed[0].kind).toBe('series')
+    expect(feed[0].kind === 'series' && feed[0].name).toBe('LearnOpenGL')
+  })
+
   it('Addressable contributes exactly one feed item, kind=series', () => {
     const feed = collapseSeriesFeed()
     const adr = feed.filter(

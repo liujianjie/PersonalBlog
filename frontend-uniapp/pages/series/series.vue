@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import SiteHeader from '@/components/site-header.vue'
-import { postsBySeries, getAllSeries } from '@/composables/series'
+import { postsBySeries, getSeriesGroups } from '@/composables/series'
 
 const seriesName = ref<string>('')
 
@@ -14,7 +14,10 @@ const posts = computed(() =>
   seriesName.value ? postsBySeries(seriesName.value) : []
 )
 
-const allSeries = computed(() => getAllSeries())
+const seriesGroups = computed(() => getSeriesGroups())
+const allSeriesCount = computed(() =>
+  seriesGroups.value.reduce((sum, group) => sum + group.series.length, 0)
+)
 
 const countLabel = computed(() => `${posts.value.length} 篇`)
 
@@ -41,29 +44,39 @@ function goHome() {
       <template v-if="!seriesName">
         <view class="page-head">
           <h1 class="title">合集</h1>
-          <text class="count">{{ allSeries.length }} 个合集</text>
+          <text class="count">{{ allSeriesCount }} 个合集</text>
         </view>
-        <view v-if="allSeries.length === 0" class="empty">
+        <view v-if="seriesGroups.length === 0" class="empty">
           <text>还没有任何合集。</text>
         </view>
-        <view v-else class="grid">
-          <view
-            v-for="s in allSeries"
-            :key="s.name"
-            class="series-card"
-            role="button"
-            tabindex="0"
-            :aria-label="`打开合集 ${s.name}，共 ${s.count} 篇`"
-            @click="openSeries(s.name)"
-            @keydown.enter="openSeries(s.name)"
-            @keydown.space.prevent="openSeries(s.name)"
-          >
-            <h2 class="series-name">{{ s.name }}</h2>
-            <view class="series-meta">
-              <text class="badge">{{ s.count }} 篇</text>
-              <text class="series-date">最新 {{ s.latestDate }}</text>
+        <view v-else class="group-list">
+          <section v-for="group in seriesGroups" :key="group.key" class="series-group">
+            <view class="group-head">
+              <h2 class="group-title">{{ group.label }}</h2>
+              <text class="group-meta">
+                {{ group.series.length }} 个合集 · {{ group.postCount }} 篇文章
+              </text>
             </view>
-          </view>
+            <view class="grid">
+              <view
+                v-for="s in group.series"
+                :key="s.name"
+                class="series-card"
+                role="button"
+                tabindex="0"
+                :aria-label="`打开合集 ${s.name}，共 ${s.count} 篇`"
+                @click="openSeries(s.name)"
+                @keydown.enter="openSeries(s.name)"
+                @keydown.space.prevent="openSeries(s.name)"
+              >
+                <h3 class="series-name">{{ s.name }}</h3>
+                <view class="series-meta">
+                  <text class="badge">{{ s.count }} 篇</text>
+                  <text class="series-date">最新 {{ s.latestDate }}</text>
+                </view>
+              </view>
+            </view>
+          </section>
         </view>
       </template>
 
@@ -144,6 +157,35 @@ function goHome() {
   border: 1px solid var(--border);
   border-radius: 6px;
   cursor: pointer;
+}
+
+.group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.series-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.group-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.group-meta {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .grid {

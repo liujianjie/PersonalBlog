@@ -19,16 +19,13 @@ const sidebarExpanded = ref(false)
 
 const categories = computed(() => getAllCategories())
 
-/** Feed items: collapsed-by-series for 'all', plain post list for a
- *  specific category (so series collapse only happens on the home view). */
+/** Keep collection cards when filtering by category so a large technical
+ *  corpus does not expand back into hundreds of near-adjacent posts. */
 const feed = computed<FeedItem[]>(() => {
-  if (activeCategory.value === 'all') {
-    return collapseSeriesFeed()
-  }
-  return posts
-    .filter((p) => p.category === activeCategory.value)
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-    .map((p) => ({ kind: 'post' as const, post: p }))
+  const scopedPosts = activeCategory.value === 'all'
+    ? posts
+    : posts.filter((p) => p.category === activeCategory.value)
+  return collapseSeriesFeed(scopedPosts)
 })
 
 const totalLabel = computed(() => {
