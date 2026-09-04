@@ -12,6 +12,8 @@ export interface Post {
   author: string;
   readTime: number; // 阅读时间（分钟）
   coverImage?: string;
+  /** Canonical URL of imported content, used for idempotent migrations. */
+  sourceUrl?: string;
 
   /** Required from SPEC §13.4 onwards. Defaults to 'tech' for legacy posts. */
   category: PostCategory;
